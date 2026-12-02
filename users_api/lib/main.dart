@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api/api_client.dart';
+import 'core/env.dart';
 import 'core/storage/secure_store.dart';
 
 import 'features/auth/auth_model.dart';
@@ -26,18 +28,29 @@ Future<void> main() async {
   final secureStore = SecureStore();
   final token = await secureStore.readToken();
 
-  final api = ApiClient(ApiClient.newClient(), secureStore);
-
-  final UserRepository repo = const bool.fromEnvironment('DEMO')
+  final settings = SettingsModel(
+    prefs,
+    dark: dark,
+    city: city,
+    debugHost: kDebugMode
+        ? await prefs.getString(SettingsModel.debugHostKey)
+        : null,
+  );
+  final UserRepository repo = Env.useFakes
       ? FakeUserRepository()
-      : HttpUserRepository(api);
+      : HttpUserRepository(
+          ApiClient(
+            ApiClient.newClient(),
+            secureStore,
+            host: Env.host,
+            debugHost: kDebugMode ? () => settings.debugHost : null,
+          ),
+        );
 
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => SettingsModel(prefs, dark: dark, city: city),
-        ),
+        ChangeNotifierProvider(create: (_) => settings),
         ChangeNotifierProvider(create: (_) => AuthModel(secureStore, token)),
       ],
       child: MyApp(repo: repo),
@@ -58,7 +71,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       key: ValueKey(auth.signedIn),
 
-      title: 'Users API',
+      title: 'Users',
       debugShowCheckedModeBanner: false,
 
       themeMode: settings.dark ? ThemeMode.dark : ThemeMode.light,

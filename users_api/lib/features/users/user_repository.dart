@@ -14,11 +14,10 @@ abstract interface class UserRepository {
 }
 
 class HttpUserRepository implements UserRepository {
-  HttpUserRepository(this._api, {UsersCache? cache})
-    : _cache = cache ?? UsersCache();
+  HttpUserRepository(this._api, {this._cache});
 
   final ApiClient _api;
-  final UsersCache _cache;
+  final UsersCache? _cache;
 
   T _parse<T>(
     http.Response response,
@@ -36,14 +35,16 @@ class HttpUserRepository implements UserRepository {
 
   @override
   Future<UsersResult> getAll() async {
+    final uri = _api.uri('/users');
+    final cache = _cache ?? UsersCache(authority: uri.authority);
     try {
-      final fresh = await _fetch();
+      final fresh = await _fetch(uri);
 
-      await _cache.save(fresh);
+      await cache.save(fresh);
 
       return (items: fresh, fromCache: false);
     } on NoConnectionException {
-      final saved = await _cache.load();
+      final saved = await cache.load();
 
       if (saved == null) {
         rethrow;
@@ -70,10 +71,8 @@ class HttpUserRepository implements UserRepository {
     }
   }
 
-  Future<List<User>> _fetch() async {
-    const path = '/users';
-
-    final response = await _api.get(_api.uri(path));
+  Future<List<User>> _fetch(Uri uri) async {
+    final response = await _api.get(uri);
 
     return _parse(response, (data) {
       final list = data as List<dynamic>;
@@ -81,7 +80,7 @@ class HttpUserRepository implements UserRepository {
       return list.map((item) {
         return _parseUser(item);
       }).toList();
-    }, path);
+    }, uri.path);
   }
 
   @override

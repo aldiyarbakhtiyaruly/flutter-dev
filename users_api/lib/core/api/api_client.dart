@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../env.dart';
 import '../storage/secure_store.dart';
 import 'api_exception.dart';
 
@@ -13,12 +14,16 @@ class ApiClient {
   ApiClient(
     this._client,
     this._store, {
-    this.host = 'jsonplaceholder.typicode.com',
+    this._host = Env.host,
+    this._debugHost,
   });
 
   final http.Client _client;
   final SecureStore _store;
-  final String host;
+  final String _host;
+  final String? Function()? _debugHost;
+
+  String get host => _debugHost?.call() ?? _host;
 
   static http.Client newClient() => http.Client();
 

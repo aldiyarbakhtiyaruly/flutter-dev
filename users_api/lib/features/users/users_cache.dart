@@ -6,10 +6,17 @@ import 'package:path_provider/path_provider.dart';
 import 'user.dart';
 
 class UsersCache {
+  UsersCache({this.authority = 'jsonplaceholder.typicode.com'});
+
+  final String authority;
+
   Future<File> _getFile() async {
     final directory = await getApplicationDocumentsDirectory();
 
-    return File('${directory.path}/users.json');
+    final name = authority == 'jsonplaceholder.typicode.com'
+        ? 'users.json'
+        : 'users-${Uri.encodeComponent(authority)}.json';
+    return File('${directory.path}/$name');
   }
 
   Future<void> save(List<User> users) async {
