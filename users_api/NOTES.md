@@ -7,3 +7,6 @@ The project was already feature-first before this practice. The remaining test m
 Without constructor injection, the arrange step `UsersModel(FakeUserRepository(fail: true))` cannot be written: the model chooses its own repository.
 The real constructor is selected in main.dart. Demo mode: `flutter run --dart-define=DEMO=true` (sign in locally as usual). The fake is implemented in lib so demo builds can use it; test/fakes exports it.
 The raw grep also matches the constructor declaration, not just its invocation.
+
+## Level 4
+An extracted widget can be const, has a separate rebuild scope, appears in DevTools, and can be tested independently. A helper method returning widgets does not create a widget boundary.

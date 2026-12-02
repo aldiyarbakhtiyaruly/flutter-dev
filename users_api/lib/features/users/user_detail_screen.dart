@@ -59,114 +59,7 @@ class UserDetailScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('User Details')),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
-          const CircleAvatar(radius: 36, child: Icon(Icons.person, size: 40)),
-
-          const SizedBox(height: 16),
-
-          Text(
-            user.name,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-
-          const SizedBox(height: 24),
-
-          _item('ID', '${user.id}'),
-          _item('Username', user.username),
-
-          // Email
-          ListTile(
-            leading: const Icon(Icons.email),
-            title: const Text('Email'),
-            subtitle: Text(user.email),
-            trailing: const Icon(Icons.open_in_new),
-            onTap: user.email.isEmpty
-                ? null
-                : () async {
-                    await _openLink(
-                      context,
-                      Uri(scheme: 'mailto', path: user.email),
-                    );
-                  },
-          ),
-
-          // Phone
-          ListTile(
-            leading: const Icon(Icons.phone),
-            title: const Text('Phone'),
-            subtitle: Text(user.phone),
-            trailing: const Icon(Icons.open_in_new),
-            onTap: user.phoneDigits.isEmpty
-                ? null
-                : () async {
-                    await _openLink(
-                      context,
-                      Uri(scheme: 'tel', path: user.phoneDigits),
-                    );
-                  },
-          ),
-
-          _item('Phone digits', user.phoneDigits),
-
-          // Website
-          ListTile(
-            leading: const Icon(Icons.language),
-            title: const Text('Website'),
-            subtitle: Text(
-              website == null || website.isEmpty ? 'Not provided' : website,
-            ),
-            trailing: const Icon(Icons.open_in_new),
-            onTap: website == null || website.isEmpty
-                ? null
-                : () async {
-                    final url = website.startsWith('https://')
-                        ? website
-                        : website.startsWith('http://')
-                        ? website.replaceFirst('http://', 'https://')
-                        : 'https://$website';
-
-                    await _openLink(context, Uri.parse(url));
-                  },
-          ),
-
-          const Divider(),
-
-          _item('Street', user.address.street),
-          _item('Suite', user.address.suite),
-          _item('City', user.address.city),
-          _item('Zipcode', user.address.zipcode),
-          _item('Latitude', '${user.address.geo.lat}'),
-          _item('Longitude', '${user.address.geo.lng}'),
-
-          const Divider(),
-
-          _item('Company', user.company.name),
-          _item('Catch phrase', user.company.catchPhrase),
-
-          if (kDebugMode) ...[
-            const Divider(),
-            const SizedBox(height: 16),
-
-            OutlinedButton.icon(
-              onPressed: () async {
-                await _copyToken(context);
-              },
-              icon: const Icon(Icons.copy),
-              label: const Text('Copy token to clipboard'),
-            ),
-
-            const SizedBox(height: 8),
-
-            Text(
-              'Debug mode only',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-
-          const SizedBox(height: 24),
-        ],
+        children: _screenChildren(context, website),
       ),
     );
   }
@@ -177,4 +70,110 @@ class UserDetailScreen extends StatelessWidget {
       subtitle: Text(value.isEmpty ? 'Not provided' : value),
     );
   }
+
+  List<Widget> _screenChildren(BuildContext context, String? website) => [
+    const CircleAvatar(radius: 36, child: Icon(Icons.person, size: 40)),
+
+    const SizedBox(height: 16),
+
+    Text(
+      user.name,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.headlineSmall,
+    ),
+
+    const SizedBox(height: 24),
+
+    _item('ID', '${user.id}'),
+    _item('Username', user.username),
+
+    // Email
+    ListTile(
+      leading: const Icon(Icons.email),
+      title: const Text('Email'),
+      subtitle: Text(user.email),
+      trailing: const Icon(Icons.open_in_new),
+      onTap: user.email.isEmpty
+          ? null
+          : () async {
+              await _openLink(context, Uri(scheme: 'mailto', path: user.email));
+            },
+    ),
+
+    // Phone
+    ListTile(
+      leading: const Icon(Icons.phone),
+      title: const Text('Phone'),
+      subtitle: Text(user.phone),
+      trailing: const Icon(Icons.open_in_new),
+      onTap: user.phoneDigits.isEmpty
+          ? null
+          : () async {
+              await _openLink(
+                context,
+                Uri(scheme: 'tel', path: user.phoneDigits),
+              );
+            },
+    ),
+
+    _item('Phone digits', user.phoneDigits),
+
+    // Website
+    ListTile(
+      leading: const Icon(Icons.language),
+      title: const Text('Website'),
+      subtitle: Text(
+        website == null || website.isEmpty ? 'Not provided' : website,
+      ),
+      trailing: const Icon(Icons.open_in_new),
+      onTap: website == null || website.isEmpty
+          ? null
+          : () async {
+              final url = website.startsWith('https://')
+                  ? website
+                  : website.startsWith('http://')
+                  ? website.replaceFirst('http://', 'https://')
+                  : 'https://$website';
+
+              await _openLink(context, Uri.parse(url));
+            },
+    ),
+
+    const Divider(),
+
+    _item('Street', user.address.street),
+    _item('Suite', user.address.suite),
+    _item('City', user.address.city),
+    _item('Zipcode', user.address.zipcode),
+    _item('Latitude', '${user.address.geo.lat}'),
+    _item('Longitude', '${user.address.geo.lng}'),
+
+    const Divider(),
+
+    _item('Company', user.company.name),
+    _item('Catch phrase', user.company.catchPhrase),
+
+    if (kDebugMode) ...[
+      const Divider(),
+      const SizedBox(height: 16),
+
+      OutlinedButton.icon(
+        onPressed: () async {
+          await _copyToken(context);
+        },
+        icon: const Icon(Icons.copy),
+        label: const Text('Copy token to clipboard'),
+      ),
+
+      const SizedBox(height: 8),
+
+      Text(
+        'Debug mode only',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ],
+
+    const SizedBox(height: 24),
+  ];
 }

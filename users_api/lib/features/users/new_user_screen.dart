@@ -93,55 +93,57 @@ class _NewUserScreenState extends State<NewUserScreen> {
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(20),
-          children: [
-            TextFormField(
-              controller: _nameController,
-              enabled: !_submitting,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.person),
-              ),
-              validator: _requiredValidator,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _usernameController,
-              enabled: !_submitting,
-              decoration: const InputDecoration(
-                labelText: 'Username',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.account_circle),
-              ),
-              validator: _requiredValidator,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _emailController,
-              enabled: !_submitting,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.email),
-              ),
-              validator: _emailValidator,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: _submitting ? null : _save,
-              icon: _submitting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.save),
-              label: Text(_submitting ? 'Saving...' : 'Save'),
-            ),
-          ],
+          children: _screenChildren(),
         ),
       ),
     );
   }
+
+  List<Widget> _screenChildren() => [
+    TextFormField(
+      controller: _nameController,
+      enabled: !_submitting,
+      decoration: const InputDecoration(
+        labelText: 'Name',
+        border: OutlineInputBorder(),
+        prefixIcon: Icon(Icons.person),
+      ),
+      validator: _requiredValidator,
+    ),
+    const SizedBox(height: 16),
+    TextFormField(
+      controller: _usernameController,
+      enabled: !_submitting,
+      decoration: const InputDecoration(
+        labelText: 'Username',
+        border: OutlineInputBorder(),
+        prefixIcon: Icon(Icons.account_circle),
+      ),
+      validator: _requiredValidator,
+    ),
+    const SizedBox(height: 16),
+    TextFormField(
+      controller: _emailController,
+      enabled: !_submitting,
+      keyboardType: TextInputType.emailAddress,
+      decoration: const InputDecoration(
+        labelText: 'Email',
+        border: OutlineInputBorder(),
+        prefixIcon: Icon(Icons.email),
+      ),
+      validator: _emailValidator,
+    ),
+    const SizedBox(height: 24),
+    ElevatedButton.icon(
+      onPressed: _submitting ? null : _save,
+      icon: _submitting
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.save),
+      label: Text(_submitting ? 'Saving...' : 'Save'),
+    ),
+  ];
 }
