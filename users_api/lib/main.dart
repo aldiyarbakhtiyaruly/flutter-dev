@@ -11,6 +11,7 @@ import 'features/auth/login_screen.dart';
 import 'features/settings/settings_model.dart';
 
 import 'features/users/user_repository.dart';
+import 'features/users/fake_user_repository.dart';
 import 'features/users/users_model.dart';
 import 'features/users/users_screen.dart';
 
@@ -27,6 +28,10 @@ Future<void> main() async {
 
   final api = ApiClient(ApiClient.newClient(), secureStore);
 
+  final UserRepository repo = const bool.fromEnvironment('DEMO')
+      ? FakeUserRepository()
+      : HttpUserRepository(api);
+
   runApp(
     MultiProvider(
       providers: [
@@ -35,15 +40,15 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider(create: (_) => AuthModel(secureStore, token)),
       ],
-      child: MyApp(api: api),
+      child: MyApp(repo: repo),
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.api});
+  const MyApp({super.key, required this.repo});
 
-  final ApiClient api;
+  final UserRepository repo;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +93,7 @@ class MyApp extends StatelessWidget {
         }
 
         return ChangeNotifierProvider(
-          create: (_) => UsersModel(UserRepository(api))..load(),
+          create: (_) => UsersModel(repo)..load(),
           child: child,
         );
       },

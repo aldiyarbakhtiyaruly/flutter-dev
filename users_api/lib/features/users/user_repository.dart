@@ -5,8 +5,16 @@ import '../../core/api/api_exception.dart';
 import 'user.dart';
 import 'users_cache.dart';
 
-class UserRepository {
-  UserRepository(this._api, {UsersCache? cache})
+typedef UsersResult = ({List<User> items, bool fromCache});
+
+abstract interface class UserRepository {
+  Future<UsersResult> getAll();
+  Future<User> getById(int id);
+  Future<User> create(User draft);
+}
+
+class HttpUserRepository implements UserRepository {
+  HttpUserRepository(this._api, {UsersCache? cache})
     : _cache = cache ?? UsersCache();
 
   final ApiClient _api;
@@ -26,7 +34,8 @@ class UserRepository {
     }
   }
 
-  Future<({List<User> items, bool fromCache})> getAll() async {
+  @override
+  Future<UsersResult> getAll() async {
     try {
       final fresh = await _fetch();
 
@@ -58,6 +67,7 @@ class UserRepository {
     }, path);
   }
 
+  @override
   Future<User> getById(int id) async {
     final path = '/users/$id';
 
@@ -68,6 +78,7 @@ class UserRepository {
     }, path);
   }
 
+  @override
   Future<User> create(User draft) async {
     const path = '/users';
 
