@@ -1,3 +1,6 @@
+import '../../fakes/fake_user_repository.dart';
+
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +46,25 @@ void main() {
     await expectLater(
       repository.getById(99),
       throwsA(isA<NoConnectionException>()),
+    );
+  });
+  test('malformed latitude maps to BadResponseException', () async {
+    final data = (await FakeUserRepository().getById(1)).toJson();
+    final address = data['address'] as Map<String, dynamic>;
+    final geo = address['geo'] as Map<String, dynamic>;
+    geo['lat'] = -37.3159;
+    final repository = repo(
+      MockClient((_) async => http.Response(jsonEncode(data), 200)),
+    );
+    await expectLater(
+      repository.getById(1),
+      throwsA(
+        isA<BadResponseException>().having(
+          (e) => e.detail,
+          'detail',
+          'users: lat is not a String',
+        ),
+      ),
     );
   });
 }

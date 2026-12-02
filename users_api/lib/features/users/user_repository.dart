@@ -53,6 +53,23 @@ class HttpUserRepository implements UserRepository {
     }
   }
 
+  User _parseUser(dynamic data) {
+    try {
+      return User.fromJson(data as Map<String, dynamic>);
+    } on TypeError {
+      if (data is Map<String, dynamic>) {
+        final address = data['address'];
+        if (address is Map<String, dynamic>) {
+          final geo = address['geo'];
+          if (geo is Map<String, dynamic> && geo['lat'] is! String) {
+            throw const BadResponseException('users: lat is not a String');
+          }
+        }
+      }
+      rethrow;
+    }
+  }
+
   Future<List<User>> _fetch() async {
     const path = '/users';
 
@@ -62,7 +79,7 @@ class HttpUserRepository implements UserRepository {
       final list = data as List<dynamic>;
 
       return list.map((item) {
-        return User.fromJson(item as Map<String, dynamic>);
+        return _parseUser(item);
       }).toList();
     }, path);
   }
@@ -74,7 +91,7 @@ class HttpUserRepository implements UserRepository {
     final response = await _api.get(_api.uri(path));
 
     return _parse(response, (data) {
-      return User.fromJson(data as Map<String, dynamic>);
+      return _parseUser(data);
     }, path);
   }
 
@@ -85,7 +102,7 @@ class HttpUserRepository implements UserRepository {
     final response = await _api.post(_api.uri(path), draft.toJson());
 
     return _parse(response, (data) {
-      return User.fromJson(data as Map<String, dynamic>);
+      return _parseUser(data);
     }, path);
   }
 }
