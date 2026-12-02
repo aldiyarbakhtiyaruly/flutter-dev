@@ -39,6 +39,7 @@ void main() {
 
     expect(user.id, 1);
     expect(user.name, 'Leanne Graham');
+    expect(user.address.city, 'Gwenborough');
     expect(user.address.geo.lat, -37.3159);
     expect(user.phoneDigits, '1770736803156442');
   });
