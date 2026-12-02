@@ -122,7 +122,9 @@ The signed-out public profile shows a display name and avatar. The pinned
 projects did not include `flutter-dev` in the public review. The repository
 was already public, with other Flutter practice projects at the root and
 Users located in `users_api/`. The public repository had no description,
-topics or release when reviewed. The contribution graph returned 15
+topics or release when reviewed.
+[GitHub Release v1.0.1](https://github.com/aldiyarbakhtiyaruly/flutter-dev/releases/tag/v1.0.1)
+has since been published with the signed ARM64 APK. The contribution graph returned 15
 publicly visible active days between October 3 and December 3, 2026.
 The repository landing page should take a reviewer directly to Users.
 

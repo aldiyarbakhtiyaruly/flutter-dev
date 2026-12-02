@@ -27,8 +27,8 @@ Settings → About shows the build identity and opens the license page. In debug
 builds the developer tile can store an HTTPS host override. Refresh the list
 after changing the host to request new data.
 
-The signed Android ARM64 APK for version `1.0.1+2` is in the local release
-archive. The GitHub Release and physical-device acceptance checks are tracked below.
+Download the signed Android ARM64 APK for version `1.0.1+2` from
+[GitHub Release v1.0.1](https://github.com/aldiyarbakhtiyaruly/flutter-dev/releases/tag/v1.0.1).
 
 ## Architecture
 
@@ -75,7 +75,8 @@ and the signing files outside Git.
 - [x] Obfuscated ARM64 build archived with matching symbols (`releases/1.0.1+2/`).
 - [x] Signed Android App Bundle built (`app-release.aab`).
 - [ ] File install on a real phone, mobile data, airplane-mode cache, camera denial, rotation and About screenshot.
-- [ ] GitHub Release with the ARM64 APK and release-page screenshot.
+- [x] GitHub Release with the signed ARM64 APK ([v1.0.1](https://github.com/aldiyarbakhtiyaruly/flutter-dev/releases/tag/v1.0.1)).
+- [ ] Release-page screenshot.
 
 ## Interview preparation
 
