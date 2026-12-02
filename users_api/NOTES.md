@@ -38,3 +38,112 @@ type 'double' is not a subtype of type 'String' in type cast
 - Input: demo user id 1, address.geo.lat = -37.3159 (double instead of String).
 
 Geo.fromJson correctly enforces the wire contract; the repository, not Geo, should translate invalid server data to a domain error.
+
+# Practice 14 — Ship It
+
+## Identity and version
+
+The app ID is `kz.aldiyar.users`. In `1.0.1+2`, `1.0.1` is the human-readable
+version and `2` is the machine-readable build number. Android and the store
+use the build number to order updates, so each store upload needs a higher
+number. The starting version was `1.0.0+1`. Manifest inspection verified
+version name `1.0.1` and version code `2` in the ARM64 APK.
+
+## Signing
+
+The upload keystore is stored locally outside the checkout. The matching
+`android/key.properties` is ignored by Git. An independent off-device
+backup still needs to be made.
+
+A person with the signing key and application ID could sign a build
+that Android accepts as an update to a directly distributed installation.
+With Play App Signing, Google holds the app-signing key and the developer
+uses a separate upload key to authenticate uploads. The upload key can be
+reset through Play Console.
+
+If a private key is ever committed, rotate it and coordinate the history
+rewrite with everyone using the repository. The commands are
+`git filter-repo --path PATH --invert-paths` and
+`git push --force --all` for rewritten branches. Rewrite and update
+affected tags as well if they expose the file.
+
+The APK uses APK Signature Scheme v2, so `keytool -printcert -jarfile` reports
+`Not a signed jar file` for the APK. Android's verifier confirms the
+signature. `keytool` reads the same certificate from the signed AAB.
+
+```text
+apksigner verify --verbose --print-certs app-arm64-v8a-release.apk
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Number of signers: 1
+V2 Signer: certificate DN: CN=Users Upload, O=Aldiyar Bakhtiyaruly, C=KZ
+V2 Signer: certificate SHA-256 digest: d09543c1996263183f7a36440d4289695ebba7f8e00d690fd794288f300e5426
+```
+
+## Runtime configuration
+
+Dart environment defines are compile-time values. SharedPreferences persists
+a host chosen at runtime across debug launches. Release builds use the
+compiled host and hide the developer override so testers cannot redirect a
+distributed build. Changing the build host and changing the environment name
+are independent. The demo sign-in token is local to this practice.
+
+## Artifacts and symbols
+
+| Artifact | Bytes |
+| --- | ---: |
+| ARM64 release APK | 18,123,289 |
+| Universal debug APK | 163,040,362 |
+| Release AAB | 52,769,035 |
+
+The local project archive `releases/1.0.1+2/` contains the ARM64 APK and
+the symbols produced by the same build. The release AAB is under
+`build/app/outputs/bundle/release/`. An AAB is for store distribution or as
+input to `bundletool`, and the APK is the installable artifact.
+
+An obfuscated Dart trace may show instruction addresses and shortened
+symbols. Use the symbols from the same build and ABI to recover names and
+locations.
+
+```sh
+flutter symbolize -i crash.txt -d 'releases/1.0.1+2/symbols/app.android-arm64.symbols'
+```
+
+The Android emulator exited during startup and ADB showed no physical
+device. Real-phone installation from the file, first launch over mobile
+data, offline cache, camera denial, rotation and the About screenshot
+remain pending.
+
+# Practice 15 — Interview Day
+
+## GitHub review
+
+The signed-out public profile shows a display name and avatar. The pinned
+projects did not include `flutter-dev` in the public review. The repository
+was already public, with other Flutter practice projects at the root and
+Users located in `users_api/`. The public repository had no description,
+topics or release when reviewed. The contribution graph returned 15
+publicly visible active days between October 3 and December 3, 2026.
+The repository landing page should take a reviewer directly to Users.
+
+The timed personal review and classmate profile review still need to be
+done. Record the three questions from the peer review here after that session.
+
+## CV and rehearsal
+
+The one-page CV is saved privately as `Aldiyar_Bakhtiyaruly_CV.pdf` in the
+task outputs. It uses the supplied Almaty, KBTU, 2027 and LinkedIn details.
+The two reader responses and the voice recording review are pending.
+The lecture's complete question bank and slides were absent from the
+assignment files. The practice set preserves the specified questions 10 and
+14 and covers the project topics for the remaining questions. Stars can be
+assigned after the timed paired rehearsal.
+
+## Warm-ups and stories
+
+The three runnable starting solutions are under `warmups/`. They were
+checked with `flutter analyze`, and the form's validation test passed.
+The student's twenty-minute attempts, the timed repeat of challenge two,
+and the live story presentation still need to be done. Record measured
+times and the point reached after each run. At minute eighteen, say what
+works, state the edge case left, and choose one small change to verify.
